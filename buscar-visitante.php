@@ -191,7 +191,8 @@ set_time_limit(300);
                             <option value="auditorio">Auditório</option>
                             <option value="teatro">Teatro</option>
                             <option value="estudio">Estúdio</option>
-                            <option value="proa">PROA</option>
+                            <!-- <option value="proa">PROA</option> -->
+                            <option value="bebeteca">Bebeteca</option>
                             <option value="sala de danca">Sala de Dança</option>
                             <option value="laboratorio 1">Laboratório 1</option>
                             <option value="laboratorio 2">Laboratório 2</option>

@@ -332,7 +332,7 @@ include("inc/header.php");
                     idade--;
                 }
 
-                if (idade < 18) {
+                if (idade < 12) {
                     document.getElementById("linha-responsaveis").style.display = "flex";
                     document.getElementById("linha-responsaveis-2").style.display = "flex";
                     // document.querySelector(".responsavel").setAttribute("required", "");
