@@ -58,8 +58,10 @@ $row = $res->fetch_object();
                     </div>
                     <div class="col-md-2 col-sm-12">
                         <div class="form-group">
-                            <label>CPF</label>
-                            <input name="cpf" id="cpf" class="form-control" placeholder="" type="text" maxlength="20" value="<?= $row->cpf ?>" required>
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="estrangeiro" name="estrangeiro" value="1" onchange="toggleEstrangeiro()" <?= $row->estrangeiro ? 'checked' : '' ?>>
+                                <label class="custom-control-label" for="estrangeiro">Estrangeiro</label>
+                            </div>
                         </div>
                     </div>
                     <div class="col-md-2 col-sm-12">
@@ -70,6 +72,18 @@ $row = $res->fetch_object();
                     </div>
                 </div>
                 <div class="row">
+                    <div class="col-md-2 col-sm-12" id="linha-cpf" style="<?= $row->estrangeiro ? 'display:none' : '' ?>">
+                        <div class="form-group">
+                            <label>CPF</label>
+                            <input name="cpf" id="cpf" class="form-control" placeholder="" type="text" maxlength="20" value="<?= $row->cpf ?>" <?= $row->estrangeiro ? '' : 'required' ?>>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-12" id="linha-documento" style="<?= $row->estrangeiro ? '' : 'display:none' ?>">
+                        <div class="form-group">
+                            <label>Documento</label>
+                            <input name="documento" id="documento" class="form-control" placeholder="Passaporte / documento" type="text" maxlength="50" value="<?= $row->documento ?>">
+                        </div>
+                    </div>
                     <div class="col-md-3 col-sm-12">
                         <div class="form-group">
                             <label>Email</label>
@@ -253,59 +267,97 @@ $row = $res->fetch_object();
         if (isset($_POST['acao'])) {
             switch ($_REQUEST["acao"]) {
                 case 'editar-visitante':
-                    $nome_visitante = $conn->real_escape_string($_POST["nome-visitante"]);
-                    $nome_social = $conn->real_escape_string($_POST["nome-social"]);
-                    $cpf = $conn->real_escape_string($_POST["cpf"]);
-                    $rg = $conn->real_escape_string($_POST["rg"]);
-                    $telefone = $conn->real_escape_string($_POST["telefone"]);
-                    $email = $conn->real_escape_string($_POST["email"]);
-                    $cep = $conn->real_escape_string($_POST["cep"]);
-                    $rua = $conn->real_escape_string($_POST["rua"]);
-                    $cidade = $conn->real_escape_string($_POST["cidade"]);
-                    $bairro = $conn->real_escape_string($_POST["bairro"]);
-                    $numero = $conn->real_escape_string($_POST["numero"]);
-                    $uf = $conn->real_escape_string($_POST["uf"]);
-                    $sexo = $conn->real_escape_string($_POST["sexo"]);
-                    $data_nascimento = $conn->real_escape_string($_POST["nascimento"]);
-                    $nome_responsavel = $conn->real_escape_string($_POST["nome-responsavel"]);
-                    $cpf_responsavel = $conn->real_escape_string($_POST["cpf-responsavel"]);
-                    $nome_responsavel2 = $conn->real_escape_string($_POST["nome-responsavel2"]);
-                    $cpf_responsavel2 = $conn->real_escape_string($_POST["cpf-responsavel2"]);
-                    $foto = $conn->real_escape_string($_POST["txtfoto"]);
-                    $data_cadastro = time();
+                    $nome_visitante = $_POST["nome-visitante"];
+                    $nome_social = $_POST["nome-social"];
+                    $rg = $_POST["rg"];
+                    $telefone = limpar_dados($_POST["telefone"]);
+                    $email = $_POST["email"];
+                    $cep = $_POST["cep"];
+                    $rua = $_POST["rua"];
+                    $cidade = $_POST["cidade"];
+                    $bairro = $_POST["bairro"];
+                    $numero = $_POST["numero"];
+                    $uf = $_POST["uf"];
+                    $sexo = $_POST["sexo"];
+                    $data_nascimento = $_POST["nascimento"];
+                    $nome_responsavel = $_POST["nome-responsavel"];
+                    $cpf_responsavel = limpar_dados($_POST["cpf-responsavel"]);
+                    $nome_responsavel2 = $_POST["nome-responsavel2"];
+                    $cpf_responsavel2 = limpar_dados($_POST["cpf-responsavel2"]);
+                    $foto = $_POST["txtfoto"];
+                    $id = (int) $_REQUEST["id"];
 
-                    $telefone = limpar_dados($telefone);
-                    $cpf = limpar_dados($cpf);
-                    $cpf_responsavel = limpar_dados($cpf_responsavel);
-                    $cpf_responsavel2 = limpar_dados($cpf_responsavel2);
+                    $estrangeiro = isset($_POST["estrangeiro"]) ? 1 : 0;
+                    if ($estrangeiro) {
+                        $cpf = null;
+                        $documento = trim($_POST["documento"]);
+                    } else {
+                        $cpf = limpar_dados($_POST["cpf"]);
+                        $documento = null;
+                    }
 
                     $sql_update = "UPDATE tabela_visitante SET
-                        nome_visitante ='{$nome_visitante}',
-                        nome_social = '{$nome_social}',
-                        cpf='{$cpf}',
-                        rg='{$rg}',
-                        email='{$email}',
-                        telefone='{$telefone}',
-                        cep='{$cep}',
-                        rua='{$rua}',
-                        cidade='{$cidade}',
-                        bairro='{$bairro}',
-                        numero='{$numero}',
-                        uf='{$uf}',
-                        sexo='{$sexo}',
-                        data_nascimento='{$data_nascimento}',
-                        nome_responsavel='{$nome_responsavel}',
-                        nome_responsavel2='{$nome_responsavel2}',
-                        cpf_responsavel='{$cpf_responsavel}',
-                        cpf_responsavel2='{$cpf_responsavel2}',
-                        foto='{$foto}'
-                        
-                    WHERE id=" . $_REQUEST["id"];
+                        nome_visitante = ?,
+                        nome_social = ?,
+                        cpf = ?,
+                        estrangeiro = ?,
+                        documento = ?,
+                        rg = ?,
+                        email = ?,
+                        telefone = ?,
+                        cep = ?,
+                        rua = ?,
+                        cidade = ?,
+                        bairro = ?,
+                        numero = ?,
+                        uf = ?,
+                        sexo = ?,
+                        data_nascimento = ?,
+                        nome_responsavel = ?,
+                        nome_responsavel2 = ?,
+                        cpf_responsavel = ?,
+                        cpf_responsavel2 = ?,
+                        foto = ?
+                    WHERE id = ?";
 
-                    $res = $conn->query($sql_update);
-                    // die($sql_update);
+                    $stmt = $conn->prepare($sql_update);
+                    $tipos_visitante = "sss" . "i" . str_repeat("s", 17) . "i";
+                    $stmt->bind_param(
+                        $tipos_visitante,
+                        $nome_visitante,
+                        $nome_social,
+                        $cpf,
+                        $estrangeiro,
+                        $documento,
+                        $rg,
+                        $email,
+                        $telefone,
+                        $cep,
+                        $rua,
+                        $cidade,
+                        $bairro,
+                        $numero,
+                        $uf,
+                        $sexo,
+                        $data_nascimento,
+                        $nome_responsavel,
+                        $nome_responsavel2,
+                        $cpf_responsavel,
+                        $cpf_responsavel2,
+                        $foto,
+                        $id
+                    );
+                    try {
+                        $res = $stmt->execute();
+                    } catch (mysqli_sql_exception $e) {
+                        if ($e->getCode() == 1062) {
+                            echo "<script>alert('Documento/CPF já cadastrado para outro visitante!');location.href='menu.php';</script>";
+                            exit;
+                        }
+                        throw $e;
+                    }
 
-                    if ($res === true) {
+                    if ($res) {
 
                         echo "<script>alert('Editado com sucesso!');location.href='menu.php';</script>";
                     } else {
@@ -430,11 +482,36 @@ $row = $res->fetch_object();
 
     <script>
         $(document).ready(function() {
-            $('#celular').mask('(00) 00000-0000');
-            $('#cpf').mask('000.000.000-00');
             $('#cpf2').mask('000.000.000-00');
             $('#cpf3').mask('000.000.000-00');
+
+            if (!document.getElementById('estrangeiro').checked) {
+                $('#celular').mask('(00) 00000-0000');
+                $('#cpf').mask('000.000.000-00');
+            }
         });
+
+        function toggleEstrangeiro() {
+            var estrangeiro = document.getElementById('estrangeiro').checked;
+            var campoCpf = document.getElementById('cpf');
+            var campoDocumento = document.getElementById('documento');
+            var celular = $('#celular');
+
+            if (estrangeiro) {
+                document.getElementById('linha-cpf').style.display = 'none';
+                document.getElementById('linha-documento').style.display = '';
+                campoCpf.removeAttribute('required');
+                campoCpf.value = '';
+                celular.unmask();
+            } else {
+                document.getElementById('linha-cpf').style.display = '';
+                document.getElementById('linha-documento').style.display = 'none';
+                campoCpf.setAttribute('required', '');
+                campoDocumento.value = '';
+                celular.unmask();
+                celular.mask('(00) 00000-0000');
+            }
+        }
     </script>
 
     <script>

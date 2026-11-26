@@ -34,7 +34,7 @@ set_time_limit(300);
             <?php
 
             @$pesquisa = $conn->real_escape_string($_POST['buscar']);
-            $sql_pesquisa = "SELECT id, nome_visitante, nome_social, cpf, foto FROM tabela_visitante WHERE nome_visitante LIKE '%$pesquisa%' OR cpf LIKE '%$pesquisa%' LIMIT 10";
+            $sql_pesquisa = "SELECT id, nome_visitante, nome_social, cpf, estrangeiro, documento, foto FROM tabela_visitante WHERE nome_visitante LIKE '%$pesquisa%' OR cpf LIKE '%$pesquisa%' OR documento LIKE '%$pesquisa%' LIMIT 10";
             $res_pesquisa = $conn->query($sql_pesquisa);
             $qtd = $res_pesquisa->num_rows;
 
@@ -85,7 +85,10 @@ set_time_limit(300);
                                 </td>
 
                                 <td>
-                                    <?= substr($dados['cpf'], 0, 3) . "*****" . substr($dados['cpf'], -3) ?>
+                                    <?php
+                                    $documento_exibido = $dados['estrangeiro'] ? $dados['documento'] : $dados['cpf'];
+                                    echo substr($documento_exibido, 0, 3) . "*****" . substr($documento_exibido, -3);
+                                    ?>
                                 </td>
                                 <td>
 

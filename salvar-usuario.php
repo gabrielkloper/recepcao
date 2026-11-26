@@ -38,46 +38,76 @@ switch ($_REQUEST["acao"]) {
         break;
 
     case 'cadastrar_visitante':
-        $nome_visitante = $conn->real_escape_string($_POST["nome-visitante"]);
-        $nome_social = $conn->real_escape_string($_POST["nome-social"]);
-        $cpf = $conn->real_escape_string($_POST["cpf"]);
-        $rg = $conn->real_escape_string($_POST["rg"]);
-        $telefone = $conn->real_escape_string($_POST["telefone"]);
-        $email = $conn->real_escape_string($_POST["email"]);
-        $cep = $conn->real_escape_string($_POST["cep"]);
-        $rua = $conn->real_escape_string($_POST["rua"]);
-        $cidade = $conn->real_escape_string($_POST["cidade"]);
-        $bairro = $conn->real_escape_string($_POST["bairro"]);
-        $numero = $conn->real_escape_string($_POST["numero"]);
-        $uf = $conn->real_escape_string($_POST["uf"]);
-        $sexo = $conn->real_escape_string($_POST["sexo"]);
-        $data_nascimento = $conn->real_escape_string($_POST["nascimento"]);
-        $nome_responsavel = $conn->real_escape_string($_POST["nome-responsavel"]);
-        $cpf_responsavel = $conn->real_escape_string($_POST["cpf-responsavel"]);
-        $nome_responsavel2 = $conn->real_escape_string($_POST["nome-responsavel2"]);
-        $cpf_responsavel2 = $conn->real_escape_string($_POST["cpf-responsavel2"]);
-        $foto = $conn->real_escape_string($_POST["txtfoto"]);
+        $nome_visitante = $_POST["nome-visitante"];
+        $nome_social = $_POST["nome-social"];
+        $rg = $_POST["rg"];
+        $telefone = limpar_dados($_POST["telefone"]);
+        $email = $_POST["email"];
+        $cep = $_POST["cep"];
+        $rua = $_POST["rua"];
+        $cidade = $_POST["cidade"];
+        $bairro = $_POST["bairro"];
+        $numero = $_POST["numero"];
+        $uf = $_POST["uf"];
+        $sexo = $_POST["sexo"];
+        $data_nascimento = $_POST["nascimento"];
+        $nome_responsavel = $_POST["nome-responsavel"];
+        $cpf_responsavel = limpar_dados($_POST["cpf-responsavel"]);
+        $nome_responsavel2 = $_POST["nome-responsavel2"];
+        $cpf_responsavel2 = limpar_dados($_POST["cpf-responsavel2"]);
+        $foto = $_POST["txtfoto"];
         $data_cadastro = time();
 
-        
-
-        
-        $telefone = limpar_dados($telefone);
-        $cpf = limpar_dados($cpf);
-        $cpf_responsavel = limpar_dados($cpf_responsavel);
-        $cpf_responsavel2 = limpar_dados($cpf_responsavel2);
-
-        $sql = "INSERT INTO tabela_visitante (nome_visitante, nome_social, cpf, rg, email, telefone, sexo, data_nascimento, cep, rua, cidade, bairro, numero, uf, nome_responsavel, cpf_responsavel, nome_responsavel2, cpf_responsavel2, data_cadastro, foto) VALUES ('{$nome_visitante}','{$nome_social}','{$cpf}', '{$rg}','{$email}','{$telefone}', '{$sexo}', '{$data_nascimento}','{$cep}','{$rua}', '{$cidade}', '{$bairro}', '{$numero}', '{$uf}', '{$nome_responsavel}','{$cpf_responsavel}', '{$nome_responsavel2}','{$cpf_responsavel2}', '{$data_cadastro}','{$foto}')";
-    
-        try {
-        $res = $conn->query($sql);
-        } catch (Exception $e){
-            if($e->getCode() ==1062){ 
-                echo "<script>alert('Pessoa já cadastrada! Não foi possível realizar o seu cadastro');location.href='menu.php';</script>";
+        $estrangeiro = isset($_POST["estrangeiro"]) ? 1 : 0;
+        if ($estrangeiro) {
+            $cpf = null;
+            $documento = trim($_POST["documento"]);
+        } else {
+            $cpf = limpar_dados($_POST["cpf"]);
+            $documento = null;
         }
-    }
-//die($sql);
-        if ($res === true) {
+
+        $sql = "INSERT INTO tabela_visitante (nome_visitante, nome_social, cpf, estrangeiro, documento, rg, email, telefone, sexo, data_nascimento, cep, rua, cidade, bairro, numero, uf, nome_responsavel, cpf_responsavel, nome_responsavel2, cpf_responsavel2, data_cadastro, foto)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+        $stmt = $conn->prepare($sql);
+        $tipos_visitante = "sss" . "i" . str_repeat("s", 18);
+        $stmt->bind_param(
+            $tipos_visitante,
+            $nome_visitante,
+            $nome_social,
+            $cpf,
+            $estrangeiro,
+            $documento,
+            $rg,
+            $email,
+            $telefone,
+            $sexo,
+            $data_nascimento,
+            $cep,
+            $rua,
+            $cidade,
+            $bairro,
+            $numero,
+            $uf,
+            $nome_responsavel,
+            $cpf_responsavel,
+            $nome_responsavel2,
+            $cpf_responsavel2,
+            $data_cadastro,
+            $foto
+        );
+        try {
+            $res = $stmt->execute();
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() == 1062) {
+                echo "<script>alert('Pessoa já cadastrada! Não foi possível realizar o seu cadastro');location.href='menu.php';</script>";
+                exit;
+            }
+            throw $e;
+        }
+
+        if ($res) {
 
             echo "<script>alert('Cadastro realizado com sucesso!');location.href='menu.php';</script>";
         } else {

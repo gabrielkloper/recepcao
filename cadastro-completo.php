@@ -39,8 +39,10 @@ include("inc/header.php");
                     </div>
                     <div class="col-md-2 col-sm-12">
                         <div class="form-group">
-                            <label>CPF</label>
-                            <input name="cpf" id="cpf" class="form-control" placeholder="" type="text" maxlength="20" required>
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="estrangeiro" name="estrangeiro" value="1" onchange="toggleEstrangeiro()">
+                                <label class="custom-control-label" for="estrangeiro">Estrangeiro</label>
+                            </div>
                         </div>
                     </div>
                     <div class="col-md-2 col-sm-12">
@@ -51,6 +53,18 @@ include("inc/header.php");
                     </div>
                 </div>
                 <div class="row">
+                    <div class="col-md-2 col-sm-12" id="linha-cpf">
+                        <div class="form-group">
+                            <label>CPF</label>
+                            <input name="cpf" id="cpf" class="form-control" placeholder="" type="text" maxlength="20" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-12" id="linha-documento" style="display:none">
+                        <div class="form-group">
+                            <label>Documento</label>
+                            <input name="documento" id="documento" class="form-control" placeholder="Passaporte / documento" type="text" maxlength="50">
+                        </div>
+                    </div>
                     <div class="col-md-3 col-sm-12">
                         <div class="form-group">
                             <label>Email</label>
@@ -248,6 +262,28 @@ include("inc/header.php");
                 $('#cpf2').mask('000.000.000-00');
                 $('#cpf3').mask('000.000.000-00');
             });
+
+            function toggleEstrangeiro() {
+                var estrangeiro = document.getElementById('estrangeiro').checked;
+                var campoCpf = document.getElementById('cpf');
+                var campoDocumento = document.getElementById('documento');
+                var celular = $('#celular');
+
+                if (estrangeiro) {
+                    document.getElementById('linha-cpf').style.display = 'none';
+                    document.getElementById('linha-documento').style.display = '';
+                    campoCpf.removeAttribute('required');
+                    campoCpf.value = '';
+                    celular.unmask();
+                } else {
+                    document.getElementById('linha-cpf').style.display = '';
+                    document.getElementById('linha-documento').style.display = 'none';
+                    campoCpf.setAttribute('required', '');
+                    campoDocumento.value = '';
+                    celular.unmask();
+                    celular.mask('(00) 00000-0000');
+                }
+            }
         </script>
 
         <script>
