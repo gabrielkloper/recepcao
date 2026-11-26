@@ -93,7 +93,7 @@ $res = $conn->query($sql_listar_id);
 
                             <td>
                                 <span class='badge badge-pill' data-bgcolor='#e7ebf5' data-color='#736BA8'>
-                                    <?=  $row['setor']; ?>
+                                    <?= htmlspecialchars($row['setor']); ?>
                                 </span>
                             </td>
                         </tr>

@@ -29,27 +29,34 @@ switch ($_REQUEST["acao"]) {
             $ultima_acao = 0;
         }
 
-        
 
 
 
         if ($ultima_acao == 0) {
             $idUsuario = $_SESSION['id'];
 
-            $sql_entrada = "INSERT INTO tabela_horario (id_usuario, id_visitante, data_entrada, setor, observacao, stats) VALUES ('{$idUsuario}','{$idCliente}','{$data_entrada}', '{$setor}', '{$observacao}', 1)";
-            $res_entrada = $conn->query($sql_entrada);
+            $stmt_entrada = $conn->prepare("INSERT INTO tabela_horario (id_usuario, id_visitante, data_entrada, setor, observacao, stats) VALUES (?, ?, ?, ?, ?, 1)");
+            $stmt_entrada->bind_param("iiiss", $idUsuario, $idCliente, $data_entrada, $setor, $observacao);
+            $res_entrada = $stmt_entrada->execute();
 
-            $id_entrada = mysqli_insert_id($conn);
+            $id_entrada = $stmt_entrada->insert_id;
+            $stmt_entrada->close();
 
             if ($totalchaves != '') {
 
-                foreach ($totalchaves as $key => $value) {
-                    $sql_entrada_chave = "INSERT INTO entrada_chave (id_entrada, id_chave, data_entrada) VALUES ('{$id_entrada}', '{$value}', '{$data_entrada}')";
-                    $conn->query($sql_entrada_chave);
+                $stmt_entrada_chave = $conn->prepare("INSERT INTO entrada_chave (id_entrada, id_chave, data_entrada) VALUES (?, ?, ?)");
+                $stmt_update_chave = $conn->prepare("UPDATE tabela_chave SET visitante = ?, status = 1 WHERE chave = ?");
 
-                    $sql_update_chave = "UPDATE tabela_chave SET  visitante ='{$idCliente}', status ='1' WHERE chave ='{$value}'";
-                    $conn->query($sql_update_chave);
+                foreach ($totalchaves as $key => $value) {
+                    $stmt_entrada_chave->bind_param("sss", $id_entrada, $value, $data_entrada);
+                    $stmt_entrada_chave->execute();
+
+                    $stmt_update_chave->bind_param("ss", $idCliente, $value);
+                    $stmt_update_chave->execute();
                 }
+
+                $stmt_entrada_chave->close();
+                $stmt_update_chave->close();
             }
         } else {
             echo "<script>alert('Erro: Ultima ação registrada foi entrada')
@@ -59,8 +66,8 @@ switch ($_REQUEST["acao"]) {
         if ($res_entrada === true) {
 
             echo "<script>alert('Entrada autorizada!');location.href='buscar-visitante.php'</script>";
-           
-            
+
+
         }
         break;
 
@@ -79,12 +86,10 @@ switch ($_REQUEST["acao"]) {
 
 
         if ($ultima_acao == 1) {
-            $sql_saida = "UPDATE tabela_horario SET
-            data_saida='{$data_saida}', chaves = '', stats = 0
-            WHERE id_visitante=" . $id . " AND stats=1";
-//die($sql_saida);
-            $res = $conn->query($sql_saida);
-            
+            $stmt_saida = $conn->prepare("UPDATE tabela_horario SET data_saida = ?, chaves = '', stats = 0 WHERE id_visitante = ? AND stats = 1");
+            $stmt_saida->bind_param("ii", $data_saida, $id);
+            $res = $stmt_saida->execute();
+            $stmt_saida->close();
         } else {
             echo "<script>alert('Erro: Ultima ação registrada foi saída')
             ;location.href='buscar-visitante.php'</script>";
