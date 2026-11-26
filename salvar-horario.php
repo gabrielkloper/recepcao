@@ -1,9 +1,10 @@
 <?php
-session_start();
+include("inc/validar-sessao.php");
 include("inc/conn.php");
 
+$id = (int) $_REQUEST["id"];
 
-$sql_listar_id_visitante = "SELECT * FROM tabela_visitante WHERE id=" . $_REQUEST["id"];
+$sql_listar_id_visitante = "SELECT * FROM tabela_visitante WHERE id=" . $id;
 $res = $conn->query($sql_listar_id_visitante);
 $row = $res->fetch_object();
 
@@ -11,7 +12,7 @@ $row = $res->fetch_object();
 switch ($_REQUEST["acao"]) {
     case 'entrada':
 
-        $idCliente    = $_REQUEST["id"];
+        $idCliente    = $id;
         $data_entrada = time();
         $setor        = $_REQUEST["setor"];
         $observacao        = $_REQUEST["observacao"];
@@ -19,7 +20,7 @@ switch ($_REQUEST["acao"]) {
         // $chaves       = serialize($_REQUEST["chave"]);
 
 
-        $sql_status_cliente = "SELECT stats FROM tabela_horario WHERE stats=1 and id_visitante=" . $_REQUEST["id"] . " ORDER BY id DESC LIMIT 1";
+        $sql_status_cliente = "SELECT stats FROM tabela_horario WHERE stats=1 and id_visitante=" . $id . " ORDER BY id DESC LIMIT 1";
         $res_status_cliente = $conn->query($sql_status_cliente);
 
         if ($res_status_cliente->num_rows >0) {
@@ -68,10 +69,10 @@ switch ($_REQUEST["acao"]) {
     case 'saida':
 
 
-        $idCliente = $_REQUEST["id"];
+        $idCliente = $id;
         $data_saida = time();
 
-        $sql_status = "SELECT stats FROM tabela_horario WHERE id_visitante=" . $_REQUEST["id"] . " ORDER BY id DESC LIMIT 1";
+        $sql_status = "SELECT stats FROM tabela_horario WHERE id_visitante=" . $id . " ORDER BY id DESC LIMIT 1";
         $res = $conn->query($sql_status);
         $row = $res->fetch_assoc();
         $ultima_acao = $row["stats"];
@@ -80,7 +81,7 @@ switch ($_REQUEST["acao"]) {
         if ($ultima_acao == 1) {
             $sql_saida = "UPDATE tabela_horario SET
             data_saida='{$data_saida}', chaves = '', stats = 0
-            WHERE id_visitante=" . $_REQUEST["id"] . " AND stats=1";
+            WHERE id_visitante=" . $id . " AND stats=1";
 //die($sql_saida);
             $res = $conn->query($sql_saida);
             

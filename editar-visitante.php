@@ -5,7 +5,8 @@ include("inc/conn.php");
 
 
 
-$sql_listar_id = "SELECT * FROM tabela_visitante WHERE id=" . $_REQUEST["id"];
+$id = (int) $_REQUEST["id"];
+$sql_listar_id = "SELECT * FROM tabela_visitante WHERE id=" . $id;
 $res = $conn->query($sql_listar_id);
 
 if ($res->num_rows == 0) {
@@ -382,7 +383,7 @@ $row = $res->fetch_object();
  left JOIN
     tabela_horario ON tabela_visitante.id = tabela_horario.id_visitante
  WHERE
-    tabela_visitante.id =" . $_REQUEST['id'] . " ORDER BY tabela_horario.data_entrada ASC";
+    tabela_visitante.id =" . $id . " ORDER BY tabela_horario.data_entrada ASC";
 
         $res = $conn->query($sql_listar_id);
         //$row = $res->fetch_object();
@@ -404,7 +405,7 @@ $row = $res->fetch_object();
                     echo $row['nome_social'];
                 }
                 // echo "CPF: " . $row['cpf'];
-
+                $res->data_seek(0);
                 ?>
 
             </div>

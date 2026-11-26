@@ -12,6 +12,7 @@ $url = 'http://cdn.datatables.net/plug-ins/1.13.4/i18n/pt-BR.json';
 if ($_SESSION['perfil'] == 0) {
     echo "<script>alert('Você não possui permissão de acesso a esta página!');
         location.href='index.php'</script>";
+    exit;
 }
 
 
@@ -111,14 +112,13 @@ $previous_year = $year - 1;
             <div class="card-box pb-10">
                 <div class="year-tabs">
                     <ul class="nav nav-pills">
-                        <li class="nav-item"><a class="nav-link" id="2024" data-toggle="pill" href="#year-<?php echo $previous_year; ?>"><?php echo $previous_year; ?></a></li>
-                        <li class="nav-item"><a class="nav-link active" id="botao-2025" data-toggle="pill" href="#year-<?php echo $year; ?>"><?php echo $year; ?></a></li>
-                        <li class="nav-item"><a class="nav-link" id="2026" data-toggle="pill" href="#year-<?php echo $next_year; ?>"><?php echo $next_year; ?></a></li>
+                        <li class="nav-item"><a class="nav-link" id="botao-<?= $previous_year ?>" data-toggle="pill" href="#"><?= $previous_year ?></a></li>
+                        <li class="nav-item"><a class="nav-link active" id="botao-<?= $year ?>" data-toggle="pill" href="#"><?= $year ?></a></li>
                     </ul>
                 </div>
                 <a class="float-right badge badge-pill" data-bgcolor='#fffff' data-color='#265ed7' href="menu.php">voltar</a>
 
-                <div class="h5 pd-20 mb-0 tabela-ano" id="tabela-2025">Ano <?= date('Y', time()) ?>
+                <div class="h5 pd-20 mb-0 tabela-ano" id="tabela-<?= $year ?>">Ano <?= $year ?>
                     <table class="relatorio table table-hover table-bordered" data-ordering="false">
                         <thead class="thead-dark">
                             <tr>
@@ -210,7 +210,7 @@ $previous_year = $year - 1;
             </div>
 
             <div class="card-box pb-10" >
-                <div class="h5 pd-20 mb-0 tabela-ano" id="tabela-2024">Ano <?= $previous_year ?>
+                <div class="h5 pd-20 mb-0 tabela-ano" id="tabela-<?= $previous_year ?>">Ano <?= $previous_year ?>
                     <table class="relatorio table table-hover table-bordered" data-ordering="false">
                         <thead class="thead-dark">
                             <tr>
@@ -342,7 +342,7 @@ $previous_year = $year - 1;
         $("#tabela-<?php echo $year; ?>").show(); 
 
         // Evento de clique nos botões dos anos
-        $(".nav-link").click(function(e) {
+        $(".year-tabs .nav-link").click(function(e) {
             e.preventDefault(); // Evita comportamento padrão do link
 
             let anoSelecionado = $(this).attr("id").replace("botao-", ""); // Extrai o ano do id do botão

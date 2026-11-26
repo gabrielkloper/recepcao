@@ -3,6 +3,7 @@ include("inc/validar-sessao.php");
 if ($_SESSION['perfil'] != 1) {
     echo "<script>alert('Você não possui permissão de acesso a esta página!');
         location.href='menu.php'</script>";
+    exit;
 }
 
 include("inc/conn.php");

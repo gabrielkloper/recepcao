@@ -7,6 +7,7 @@ include("contar-usuario.php");
 if ($_SESSION['perfil'] == 0) {
     echo "<script>alert('Você não possui permissão de acesso a esta página!');
         location.href='index.php'</script>";
+    exit;
 }
 
 

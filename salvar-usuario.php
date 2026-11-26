@@ -14,6 +14,10 @@ function limpar_dados($valor)
 
 switch ($_REQUEST["acao"]) {
     case 'cadastrar':
+        if ($_SESSION['perfil'] != 1) {
+            echo "<script>alert('Sem permissão');location.href='menu.php'</script>";
+            exit;
+        }
         $nome = $conn->real_escape_string($_POST["nome"]);
         $cpf = $conn->real_escape_string($_POST["cpf"]);
         $usuario = $conn->real_escape_string($_POST["usuario"]);
@@ -144,9 +148,13 @@ switch ($_REQUEST["acao"]) {
 
     case '2':
 
+        if ($_SESSION['perfil'] != 1) {
+            echo "<script>alert('Sem permissão');location.href='menu.php'</script>";
+            exit;
+        }
 
-
-        $sql_excluir = "UPDATE login_usuario SET perfil = 0 WHERE id=" . $_GET["id"];
+        $id = (int) $_GET["id"];
+        $sql_excluir = "UPDATE login_usuario SET perfil = 0 WHERE id=" . $id;
 
         $res = $conn->query($sql_excluir);
         // $sql = "DELETE FROM tabela_visitante WHERE id=" . $_POST["id"];

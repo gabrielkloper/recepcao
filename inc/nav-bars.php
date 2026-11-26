@@ -105,7 +105,7 @@
                         <ul class="submenu">
                             <li><a href="cadastro-completo.php">Cadastrar</a></li>
                             <li><a href="buscar-visitante.php">Procurar</a></li>
-
+                            <li><a href="consulta-visitas.php">Consultar Visitas</a></li>
 
                         </ul>
                     </li>

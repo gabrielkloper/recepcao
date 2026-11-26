@@ -4,11 +4,13 @@ include("inc/conn.php");
 if ($_SESSION['perfil'] != 1) {
     echo "<script>alert('Você não possui permissão de acesso a esta página!');
         location.href='menu.php'</script>";
+    exit;
 }
 include("inc/header.php");
 
 
-$sql_listar_id_usuario = "SELECT * FROM login_usuario WHERE id=" . $_REQUEST["id"];
+$id = (int) $_REQUEST["id"];
+$sql_listar_id_usuario = "SELECT * FROM login_usuario WHERE id=" . $id;
 $res = $conn->query($sql_listar_id_usuario);
 
 if ($res->num_rows == 0) {
@@ -88,8 +90,8 @@ $row = $res->fetch_object();
                         cpf='{$cpf}',
                         usuario='{$usuario}',
                         senha='{$senha}'
-                        
-                    WHERE id=" . $_REQUEST["id"];
+
+                    WHERE id=" . $id;
 
                     $res = $conn->query($sql_update_usuario);
                     // die($sql_update);

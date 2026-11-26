@@ -3,6 +3,7 @@ include("inc/validar-sessao.php");
 include("inc/header.php");
 include("inc/conn.php");
 
+$id = (int) $_REQUEST["id"];
 ?>
 
 <?php
@@ -23,7 +24,7 @@ $sql_listar_id = "SELECT
  INNER JOIN
     tabela_horario ON tabela_visitante.id = tabela_horario.id_visitante
  WHERE
-    tabela_visitante.id =" . $_REQUEST['id'] . " ORDER BY tabela_horario.data_entrada ASC";
+    tabela_visitante.id =" . $id . " ORDER BY tabela_horario.data_entrada ASC";
 
 $res = $conn->query($sql_listar_id);
 //$row = $res->fetch_object();
@@ -35,16 +36,16 @@ $res = $conn->query($sql_listar_id);
         <div class="pd-20 card-box mb-20 ">
             <div class="h5 pd-20 mb-0">
                 <?php
-               // if ($res->num_rows >0 ) { POSSIVEL ERRO AQUI PRIMEIRA LINHA NÃO APARECE
+               // if ($res->num_rows >0 ) {
                 $row = $res->fetch_assoc();
-                if($row['nome_social'] == '') {  
+                if($row['nome_social'] == '') {
                     echo $row['nome_visitante'] . " - ";
                 } else {
                     echo $row['nome_visitante'] . " - ";
                     echo $row['nome_social'];
                 }
                 // echo "CPF: " . $row['cpf'];
-
+                $res->data_seek(0);
                 ?>
 
             </div>
